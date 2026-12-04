@@ -267,8 +267,10 @@ td textarea.cellta{
 #gridBody td input:focus, #gridBody td textarea.cellta:focus{
   background:transparent;box-shadow:none;outline:none
 }
-/* Ô ở chế độ CHỌN: con trỏ dấu cộng như Excel, không hiện dấu nháy */
-#gridBody td{cursor:cell}
+/* Ô ở chế độ CHỌN: con trỏ dấu cộng như Excel, không hiện dấu nháy.
+   Phải nhắm cả input/textarea: trình duyệt mặc định cursor:text cho ô nhập, mà ô
+   chưa từng được focus thì chưa readonly → rê vào hiện chữ I dù không phải đang gõ */
+#gridBody td, #gridBody td input, #gridBody td textarea{cursor:cell}
 #gridBody td input[readonly], #gridBody td textarea[readonly]{
   cursor:cell;caret-color:transparent;user-select:none
 }
@@ -288,7 +290,7 @@ td textarea.cellta{
 #gridHead th.hsel{background:#dcebfb!important;box-shadow:inset 0 -3px 0 var(--accent)}
 table.pgrid th,table.pgrid td{font-family:var(--ff)}
 td.err input{background:#fde8e8;color:#a03030}
-tr.summary td input{font-weight:600}
+tr.summary td input, tr.summary td textarea{font-weight:600} /* textarea = cột Tên/Nhân lực khi bật Wrap text */
 .c-name{width:250px}.c-dur{width:64px}.c-date{width:88px}.c-pred{width:96px}.c-res{width:104px}
 td.center input{text-align:center}
 .indent-wrap{display:flex;align-items:center;height:100%}
@@ -1877,6 +1879,7 @@ function defaultState(){
     holidays: [],
     ts: { mode:"date", unit:"day", count:1, zoom:24, auto:1 },
     tasks: Array.from({length:40}, blankTask),  // nội dung trống như sheet mới
+    font: Object.assign(defaultFont(), {wrap:true}), // dự án mới: wrap text mọi cột; hồ sơ cũ giữ thiết lập riêng
     customCols: [],
     view: "gantt"
   };
@@ -5938,8 +5941,11 @@ function bindUI(){
       return;
     }
     if(e.key==="Escape" && isEditingCell()){ e.preventDefault(); exitEdit(); return; }
-    // Đang CHỌN mà gõ ký tự → vào chế độ gõ và THAY nội dung (như Excel)
-    if(!mod && !e.altKey && e.key && e.key.length===1 && cellAnchor && !isEditingCell()){
+    // Đang CHỌN mà gõ ký tự → vào chế độ gõ và THAY nội dung (như Excel).
+    // Bộ gõ IME (gõ tiếng Việt Telex/VNI của Windows) báo phím là "Process"/229 chứ
+    // không phải ký tự — thiếu nhánh này thì ô readonly nuốt mất chữ, phải double-click
+    const imeKey = e.key==="Process" || e.keyCode===229;
+    if(!mod && !e.altKey && e.key && (e.key.length===1 || imeKey) && cellAnchor && !isEditingCell()){
       const el=cellInputAt(cellAnchor[0], cellAnchor[1]);
       if(el && el.readOnly){ enterEdit(el, true); } // không preventDefault → ký tự vừa gõ được nhập vào
       return;
