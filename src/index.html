@@ -1174,6 +1174,7 @@ table.pgrid td.n{text-align:center;font-variant-numeric:tabular-nums}
         <div class="row"><label style="width:48px">Color</label>
           <input type="color" id="glColor" value="#edf1f4" style="width:46px;height:26px;padding:1px"></div>
       </div>
+      <label style="width:auto;display:flex;align-items:center;gap:5px;border-top:1px solid var(--line);padding-top:10px"><input type="checkbox" id="glToday"> <span data-i18n="glToday">Current Date</span></label>
     </div>
     <div class="foot">
       <button id="glCancel" data-i18n="cancel">Cancel</button>
@@ -5278,6 +5279,7 @@ function bindUI(){
     _glDraft=JSON.parse(JSON.stringify(state.grid));
     _glK="rows";
     glLoadRow();
+    $("#glToday").checked = state.barStyle.today!==0;  // vạch "hôm nay" (Current Date như MS Project)
     $("#glOverlay").style.display="flex";
   }
   document.querySelectorAll("#glList .gli").forEach(d=>{
@@ -5288,6 +5290,7 @@ function bindUI(){
   $("#glCancel").onclick=()=>$("#glOverlay").style.display="none";
   $("#glOk").onclick=()=>{
     state.grid=_glDraft;
+    state.barStyle.today=$("#glToday").checked?1:0;
     $("#glOverlay").style.display="none";
     onEdit(true);
   };
@@ -8039,7 +8042,7 @@ en:{tabFile:"File",tabTask:"Task",tabProject:"Project",tabView:"View",tabFormat:
  updErr:"Could not download the update",updGo:"Update",updLater:"Later",updRestart:"Please close the application and restart to continue.",svMsg:'Want to save your changes to "{f}"?',svYes:"Yes",svNo:"No",svCancel:"Cancel",svThis:"current project",fsMenu:"⚙ Field Settings…",fsTitle:"⚙ Field Settings",fsField:"Field name",fsTitleL:"Title",fsAlT:"Align title",fsAlD:"Align data",fsW:"Width",fsCat:"Category",fsDec:"Decimal places",fsSepL:"Use 1000 separator (1.000)",fsSym:"Symbol",fsAfter:"After (1.000 ₫)",fsBefore:"Before ($ 1.000)",fsDateF:"Date format",alLeft:"Left",alCenter:"Center",alRight:"Right",tipsT:"💡 Data entry & Printing tips",close:"Close",bLink:"Dependency link",pfRtHint:"Select text in the box then Ctrl+B / Ctrl+I / Ctrl+U — formats just that part (like Header).",
  gNwt:"Non-working time",nwDrawL:"Draw:",nwBehind:"Behind task bars",nwFront:"In front of task bars",nwNone:"Do not draw",nwSolid:"Solid",nwHatch:"Hatch ▨",
  btnGl:"▤ Gridlines…",gGl:"Gridlines",glTitle:"▤ Gridlines",glLine:"Line to change:",
- glRows:"Gantt Rows",glBars:"Bar Rows",glCols:"Tier Column",glNone:"(None)",
+ glRows:"Gantt Rows",glBars:"Bar Rows",glCols:"Tier Column",glToday:"Current Date",glNone:"(None)",
  bdTitle:"⊞ Cell borders",bdNoB:"No Border",bdAllB:"All Borders",bdOutB:"Outside Borders",bdThickB:"Thick Outside Borders",bdMore:"More Borders…",
  bdNone:"☐ None",bdOutline:"▣ Outline",bdInside:"⊞ Inside",bdInnerL:"Also draw inner lines of the selection (Inside)",
  pickCellFirst:"Select cell(s) first",
@@ -8126,7 +8129,7 @@ vi:{tabFile:"Tệp",tabTask:"Công việc",tabProject:"Dự án",tabView:"Hiển
  updErr:"Không tải được bản cập nhật",updGo:"Cập nhật",updLater:"Để sau",updRestart:"Vui lòng đóng ứng dụng và khởi động lại để tiếp tục sử dụng.",svMsg:'Bạn có muốn lưu thay đổi vào "{f}" không?',svYes:"Có",svNo:"Không",svCancel:"Hủy",svThis:"dự án hiện tại",fsMenu:"⚙ Field Settings…",fsTitle:"⚙ Field Settings — Cài đặt cột",fsField:"Tên trường gốc",fsTitleL:"Tiêu đề hiển thị",fsAlT:"Căn tiêu đề",fsAlD:"Căn dữ liệu",fsW:"Độ rộng",fsCat:"Category",fsDec:"Số thập phân",fsSepL:"Dấu phân cách nghìn (1.000)",fsSym:"Ký hiệu",fsAfter:"Sau số (1.000 ₫)",fsBefore:"Trước số ($ 1.000)",fsDateF:"Định dạng ngày",alLeft:"Trái",alCenter:"Giữa",alRight:"Phải",tipsT:"💡 Mẹo nhập liệu & In ấn",close:"Đóng",bLink:"Đường phụ thuộc",pfRtHint:"Bôi đen chữ trong ô rồi nhấn Ctrl+B / Ctrl+I / Ctrl+U — định dạng áp riêng đoạn đó (như Header).",
  gNwt:"Ngày nghỉ (Non-working)",nwDrawL:"Vẽ:",nwBehind:"Sau thanh công việc",nwFront:"Trước thanh công việc",nwNone:"Không vẽ",nwSolid:"Đặc",nwHatch:"Sọc chéo ▨",
  btnGl:"▤ Kẻ lưới (Gridlines)…",gGl:"Kẻ lưới",glTitle:"▤ Kẻ lưới vùng Gantt",glLine:"Đường cần chỉnh:",
- glRows:"Kẻ ngang hàng (Gantt Rows)",glBars:"Kẻ giữa hàng (Bar Rows)",glCols:"Kẻ dọc cột (Tier Column)",glNone:"(Không kẻ)",
+ glRows:"Kẻ ngang hàng (Gantt Rows)",glBars:"Kẻ giữa hàng (Bar Rows)",glCols:"Kẻ dọc cột (Tier Column)",glToday:"Vạch hôm nay (Current Date)",glNone:"(Không kẻ)",
  bdTitle:"⊞ Đường viền ô",bdNoB:"Không viền (No Border)",bdAllB:"Tất cả viền (All Borders)",bdOutB:"Viền ngoài (Outside)",bdThickB:"Viền ngoài đậm (Thick Outside)",bdMore:"Viền khác (More Borders)…",
  bdNone:"☐ None",bdOutline:"▣ Outline",bdInside:"⊞ Inside",bdInnerL:"Kẻ cả đường bên trong vùng chọn (Inside)",
  pickCellFirst:"Chọn ô trước",
