@@ -1519,8 +1519,9 @@ table.pgrid td.n{text-align:center;font-variant-numeric:tabular-nums}
           <span>Inside</span><select id="bsxTxI"></select>
         </div>
       </div>
-      <div class="row" id="bsxShapeRow" style="border-top:1px solid var(--line);padding-top:8px;margin-top:6px"><label style="width:auto" data-i18n="bsxShape">Dáng thanh (mọi thanh)</label>
+      <div class="row" id="bsxShapeRow" style="border-top:1px solid var(--line);padding-top:8px;margin-top:6px"><label style="width:auto" data-i18n="bsxShape">Dáng thanh</label>
         <select id="bsxShape">
+          <option value="" id="bsxShapeInherit">— Theo dáng chung —</option>
           <option value="rounded">Bo góc (mặc định)</option>
           <option value="square">Vuông</option>
           <option value="slim">Thanh mảnh</option>
@@ -1640,7 +1641,7 @@ table.pgrid td.n{text-align:center;font-variant-numeric:tabular-nums}
 /* ============================================================
    TIẾN ĐỘ THI CÔNG — single-file Gantt scheduler
    ============================================================ */
-let APPVER = "Tiến độ thi công Ver 26.12.003"; // Nhãn dự phòng cho bản mở bằng trình duyệt.
+let APPVER = "Tiến độ thi công Ver 26.12.004"; // Nhãn dự phòng cho bản mở bằng trình duyệt.
 const DAY = 86400000;
 const $ = s => document.querySelector(s);
 const IS_DESKTOP = !!(window.desktop && window.desktop.isElectron);
@@ -2764,7 +2765,9 @@ function cellInputAt(r,c){
   return tr && tr.children[c] && tr.children[c].querySelector("input,textarea");
 }
 function enterEdit(el, clear){
-  if(!el) return;
+  // Ô chỉ đọc CỐ ĐỊNH (cột tính toán, ô dòng tổng) không có chế độ gõ — mở ra thì
+  // chữ vừa gõ hiện đè lên ngày thật mà chẳng được lưu
+  if(!el || el.dataset.locked) return;
   if(_editEl && _editEl!==el) exitEdit(_editEl);
   _editEl=el;
   el.readOnly=false;
@@ -3290,7 +3293,7 @@ function renderTable(){
             if(d){ tk.mStart=fmtDMY(d); onEdit(false); } else { toast("Ngày không hợp lệ (dd/mm/yyyy)"); onEdit(false); }
           });
           ip.classList.add("num");
-          if(isSummary(i)) ip.readOnly=true;
+          if(isSummary(i)) ip.readOnly=true, ip.dataset.locked="1";
           if(tk.mStart) ip.title="Ràng buộc: bắt đầu không sớm hơn "+tk.mStart+" (xóa trống để bỏ)";
           td.appendChild(ip);
           break;
@@ -3310,7 +3313,7 @@ function renderTable(){
         }
         case "res": {
           const ip=mkField(tk.res||"", v=>{ tk.res=v.trim(); onEdit(false); });
-          if(isSummary(i)) ip.readOnly=true, ip.value="";
+          if(isSummary(i)) ip.readOnly=true, ip.dataset.locked="1", ip.value="";
           td.appendChild(ip);
           break;
         }
@@ -3360,7 +3363,7 @@ function mkField(val,onchange){
     ta.addEventListener("input", ()=>{ autoGrow(ta); scheduleGantt(); });
     ta.addEventListener("keydown", e=>{ navKey(e, ta); });
     ta.addEventListener("focus", ()=>{ const tr=ta.closest("tr"); if(tr){ selRow=+tr.dataset.i; } });
-  } else ta.readOnly=true;
+  } else { ta.readOnly=true; ta.dataset.locked="1"; }
   return ta;
 }
 function autoGrow(ta){
@@ -3382,7 +3385,7 @@ function mkInput(val, onchange){
     ip.addEventListener("keydown", e=>{ navKey(e, ip); });
     ip.addEventListener("focus", ()=>{ const tr=ip.closest("tr"); if(tr){ selRow=+tr.dataset.i; } });
   } else {
-    ip.readOnly=true;
+    ip.readOnly=true; ip.dataset.locked="1";
     ip.addEventListener("keydown", e=>{ navKey(e, ip); });
   }
   return ip;
@@ -3518,8 +3521,13 @@ function buildTimeline(){
     const paneW = (pane && pane.clientWidth) || 1000;
     ppd = Math.min(42, Math.max(0.5, (paneW-26)/span));
   }
-  // Pad TRÁI: đủ chỗ cho nhãn Left của thanh đầu tiên (không bị khuất)
-  const L=(state.barStyle && state.barStyle.labels)||{};
+  // Pad TRÁI: đủ chỗ cho nhãn Left của thanh đầu tiên (không bị khuất).
+  // Xét cả các quy tắc Bar Styles như autoRowH — trước chỉ đọc cấu hình cũ nên nhãn
+  // đặt trong bảng Bar Styles bị cắt mất ở mép
+  const L0=(state.barStyle && state.barStyle.labels)||{};
+  const side=k=>{ const v=[L0[k]].concat((state.barStyles||[]).map(st=>(st.text||{})[k])).filter(Boolean);
+    return v.indexOf("name")>=0? "name" : (v[0]||""); };
+  const L={left:side("left"), right:side("right")};
   const LFS=barTextFS();
   let labelPadPx=8;
   if(L.left) labelPadPx = Math.round((L.left==="name"? 170 : 62) * (LFS/10));
@@ -4767,29 +4775,34 @@ function buildPrint(){
       const pr=printableSizePx();
       // KHÔNG trừ chỗ footer ở đây: footer chỉ nằm TRANG CUỐI (xử lý riêng bên dưới)
       // → các trang đầu/giữa dùng trọn chiều cao, hết cảnh trống đáy hàng loạt
-      // ĐO chrome THẬT (header/legend/pad) trên DOM → hết khoảng trắng thừa đáy trang
-      let chromePx=0;
-      try{
-        const host=document.createElement("div");
-        host.style.cssText="position:absolute;left:-99999px;top:0;visibility:hidden;display:block;width:"+Math.floor(pr.w)+"px";
-        document.body.appendChild(host);
-        const dummy=document.createElement("div"); dummy.style.height="0px";
-        const probe=buildPrintSection("", dummy, 10, 0, 1, 1, 2);
-        host.appendChild(probe);
-        const tb=probe.querySelector(".pr-table");
-        chromePx=(tb&&tb.offsetHeight)||0;
-        host.remove();
-      }catch(e){ chromePx=0; }
-      if(chromePx>0){
-        chromePx += (p.pageNum&&p.pageNum.on? 14:0) + 6;
-      } else {
-        chromePx=Math.max(60,
-          (p.hdr.on!=="none"? sectMaxFs(p.hdr)+20+(printInfoLine()?13:0)+8 : 6)
+      // ĐO chrome THẬT (header/legend/pad) trên DOM → hết khoảng trắng thừa đáy trang.
+      // Chrome KHÁC NHAU theo trang: header "Chỉ trang đầu" thì trang 2+ không có.
+      // Trước đây đo trang 1 rồi trừ cho MỌI trang → trang 2+ trống đáy đúng bằng
+      // chiều cao header. Nay đo riêng trang đầu / trang giữa / trang cuối.
+      const chromeAt=(pn,tot)=>{
+        let c=0;
+        try{
+          const host=document.createElement("div");
+          host.style.cssText="position:absolute;left:-99999px;top:0;visibility:hidden;display:block;width:"+Math.floor(pr.w)+"px";
+          document.body.appendChild(host);
+          const dummy=document.createElement("div"); dummy.style.height="0px";
+          const probe=buildPrintSection("", dummy, 10, 0, 1, pn, tot);
+          host.appendChild(probe);
+          const tb=probe.querySelector(".pr-table"), tf=probe.querySelector("tfoot");
+          c=(tb&&tb.offsetHeight)||0;
+          if(c>0 && tf) c-=tf.offsetHeight; // footer trang cuối đã trừ riêng (budgetLast)
+          host.remove();
+        }catch(e){ c=0; }
+        if(c>0) return c + (p.pageNum&&p.pageNum.on? 14:0) + 6;
+        return Math.max(60,
+          (sectShow(p.hdr,pn,tot)? sectMaxFs(p.hdr)+20+(printInfoLine()?13:0)+8 : 6)
           + (p.pageNum&&p.pageNum.on? 14 : 0)
-          + (p.lgd.on!=="none"? sectMaxFs(p.lgd)+22 : 0)
+          + (sectShow(p.lgd,pn,tot)? sectMaxFs(p.lgd)+22 : 0)
           + 46);
-      }
-      const availPx=Math.max(180, pr.h - chromePx);
+      };
+      const chromeFirst=chromeAt(1,3), chromeMid=chromeAt(2,3),
+            chromeLast=chromeAt(3,3), chromeOnly=chromeAt(1,1);
+      const availPx=Math.max(180, pr.h - chromeFirst);
       // Chiều cao THỰC sẽ in: tới dòng có dữ liệu cuối, không phải cả bảng.
       // Đo cả 40 dòng thì "Vừa 1 trang" thu nhỏ theo phần trắng, chữ bé vô cớ.
       const _lastFit=lastPrintRow();
@@ -4800,7 +4813,11 @@ function buildPrint(){
       else if(p.scale==="fit1") z=Math.min(pr.w/contentW, availPx/(HDR+printedH+8), 1.4);
       else z=(+p.scale||100)/100;
       z=Math.max(z,0.05);
-      const budget=availPx/z - HDR; // quỹ chiều cao hàng mỗi trang (đơn vị nội dung)
+      // quỹ chiều cao hàng của trang thứ i (đơn vị nội dung); isLast = trang cuối
+      const budgetAt=(i,isLast)=>{
+        const c = isLast? (i===0? chromeOnly : chromeLast) : (i===0? chromeFirst : chromeMid);
+        return Math.max(180, pr.h - c)/z - HDR;
+      };
 
       // gom hàng hiển thị thành từng trang
       const pages=[]; let cur=null;
@@ -4809,7 +4826,7 @@ function buildPrint(){
         if(i>lastRow) return;            // đuôi dòng trắng — không in
         const g0=rowGeo[i];
         if(!g0 || g0.h===0) return;
-        if(!cur || (cur.h+g0.h>budget && cur.h>0)){
+        if(!cur || (cur.h+g0.h>budgetAt(pages.length-1,false) && cur.h>0)){
           cur={a:i, b:i, top:g0.y, h:0};
           pages.push(cur);
         }
@@ -4819,10 +4836,11 @@ function buildPrint(){
       // Trang CUỐI phải chừa chỗ cho footer (footer chỉ in trang cuối):
       // nếu nội dung trang cuối lấn vào vùng footer → tách hàng dư sang trang mới
       if(p.ftr && (p.ftr.boxes||[]).length){
-        const budgetLast = budget - (ftrHeightPx(p.ftr)+12)/z;
         let guard=0;
         while(guard++<50){
-          const last=pages[pages.length-1];
+          const li=pages.length-1, last=pages[li];
+          const budgetLast = budgetAt(li,true) - (ftrHeightPx(p.ftr)+12)/z;
+          const budget = budgetAt(li,false); // trang này sau khi tách không còn là trang cuối
           if(last.h<=budgetLast || last.a>=last.b) break;
           // lùi dần b của trang cuối tới khi vừa; phần dư thành trang mới
           // Trang này sau khi tách sẽ KHÔNG còn là trang cuối → được dùng trọn budget
@@ -6102,7 +6120,10 @@ function bindUI(){
     // chế độ 1 công việc: ẩn bảng danh sách + các nút thao tác dòng
     $("#bsxTableWrap").style.display="none";
     $("#bsxRowBtns").style.display="none";
-    $("#bsxShapeRow").style.display="none";   // dáng thanh là thiết lập chung, không chỉnh riêng ở đây
+    // dáng riêng của công việc này (hộp Bar Style cũ từng ghi vào tk.bar.shape); trống = theo dáng chung
+    $("#bsxShapeRow").style.display="";
+    $("#bsxShapeInherit").hidden=false;
+    $("#bsxShape").value=(tk.bar&&tk.bar.shape)||"";
     $("#bsxOverlay").querySelector("h3").textContent="Bar Style — "+(tk.name||"công việc này");
     $("#bsxOverlay").style.display="flex";
   }
@@ -6112,6 +6133,7 @@ function bindUI(){
     $("#bsxTableWrap").style.display="";
     $("#bsxRowBtns").style.display="";
     $("#bsxShapeRow").style.display="";
+    $("#bsxShapeInherit").hidden=true;
     $("#bsxShape").value=state.barStyle.shape||"rounded";
     $("#bsxOverlay").querySelector("h3").textContent="Bar Styles";
     _bsx=JSON.parse(JSON.stringify(state.barStyles||defaultBarStyles(state.barStyle)));
@@ -6159,6 +6181,10 @@ function bindUI(){
       const tk=state.tasks[_bsxOne];
       if(tk){
         tk.bar=Object.assign({}, tk.bar||{}, {bars:JSON.parse(JSON.stringify(_bsx[0].bars))});
+        // màu riêng của hộp Bar Style cũ được ưu tiên hơn bars → còn giữ thì màu vừa chọn không bao giờ hiện
+        delete tk.bar.color;
+        const sh=$("#bsxShape").value;
+        if(sh) tk.bar.shape=sh; else delete tk.bar.shape;
         tk.barText=JSON.parse(JSON.stringify(_bsx[0].text));
       }
       _bsxOne=-1;
@@ -7909,7 +7935,7 @@ en:{tabFile:"File",tabTask:"Task",tabProject:"Project",tabView:"View",tabFormat:
  updErr:"Could not download the update",updGo:"Update",updLater:"Later",updRestart:"Please close the application and restart to continue.",svMsg:'Want to save your changes to "{f}"?',svYes:"Yes",svNo:"No",svCancel:"Cancel",svThis:"current project",fsMenu:"⚙ Field Settings…",fsTitle:"⚙ Field Settings",fsField:"Field name",fsTitleL:"Title",fsAlT:"Align title",fsAlD:"Align data",fsW:"Width",fsCat:"Category",fsDec:"Decimal places",fsSepL:"Use 1000 separator (1.000)",fsSym:"Symbol",fsAfter:"After (1.000 ₫)",fsBefore:"Before ($ 1.000)",fsDateF:"Date format",alLeft:"Left",alCenter:"Center",alRight:"Right",tipsT:"💡 Data entry & Printing tips",close:"Close",bLink:"Dependency link",pfRtHint:"Select text in the box then Ctrl+B / Ctrl+I / Ctrl+U — formats just that part (like Header).",
  gNwt:"Non-working time",nwDrawL:"Draw:",nwBehind:"Behind task bars",nwFront:"In front of task bars",nwNone:"Do not draw",nwSolid:"Solid",nwHatch:"Hatch ▨",
  btnGl:"▤ Gridlines…",gGl:"Gridlines",glTitle:"▤ Gridlines",glLine:"Line to change:",
- glRows:"Gantt Rows",glBars:"Bar Rows",glCols:"Tier Column",glToday:"Current Date",bsxShape:"Bar shape (all bars)",glNone:"(None)",
+ glRows:"Gantt Rows",glBars:"Bar Rows",glCols:"Tier Column",glToday:"Current Date",bsxShape:"Bar shape",glNone:"(None)",
  bdTitle:"⊞ Cell borders",bdNoB:"No Border",bdAllB:"All Borders",bdOutB:"Outside Borders",bdThickB:"Thick Outside Borders",bdMore:"More Borders…",
  bdNone:"☐ None",bdOutline:"▣ Outline",bdInside:"⊞ Inside",bdInnerL:"Also draw inner lines of the selection (Inside)",
  pickCellFirst:"Select cell(s) first",
@@ -7995,7 +8021,7 @@ vi:{tabFile:"Tệp",tabTask:"Công việc",tabProject:"Dự án",tabView:"Hiển
  updErr:"Không tải được bản cập nhật",updGo:"Cập nhật",updLater:"Để sau",updRestart:"Vui lòng đóng ứng dụng và khởi động lại để tiếp tục sử dụng.",svMsg:'Bạn có muốn lưu thay đổi vào "{f}" không?',svYes:"Có",svNo:"Không",svCancel:"Hủy",svThis:"dự án hiện tại",fsMenu:"⚙ Field Settings…",fsTitle:"⚙ Field Settings — Cài đặt cột",fsField:"Tên trường gốc",fsTitleL:"Tiêu đề hiển thị",fsAlT:"Căn tiêu đề",fsAlD:"Căn dữ liệu",fsW:"Độ rộng",fsCat:"Category",fsDec:"Số thập phân",fsSepL:"Dấu phân cách nghìn (1.000)",fsSym:"Ký hiệu",fsAfter:"Sau số (1.000 ₫)",fsBefore:"Trước số ($ 1.000)",fsDateF:"Định dạng ngày",alLeft:"Trái",alCenter:"Giữa",alRight:"Phải",tipsT:"💡 Mẹo nhập liệu & In ấn",close:"Đóng",bLink:"Đường phụ thuộc",pfRtHint:"Bôi đen chữ trong ô rồi nhấn Ctrl+B / Ctrl+I / Ctrl+U — định dạng áp riêng đoạn đó (như Header).",
  gNwt:"Ngày nghỉ (Non-working)",nwDrawL:"Vẽ:",nwBehind:"Sau thanh công việc",nwFront:"Trước thanh công việc",nwNone:"Không vẽ",nwSolid:"Đặc",nwHatch:"Sọc chéo ▨",
  btnGl:"▤ Kẻ lưới (Gridlines)…",gGl:"Kẻ lưới",glTitle:"▤ Kẻ lưới vùng Gantt",glLine:"Đường cần chỉnh:",
- glRows:"Kẻ ngang hàng (Gantt Rows)",glBars:"Kẻ giữa hàng (Bar Rows)",glCols:"Kẻ dọc cột (Tier Column)",glToday:"Vạch hôm nay (Current Date)",bsxShape:"Dáng thanh (mọi thanh)",glNone:"(Không kẻ)",
+ glRows:"Kẻ ngang hàng (Gantt Rows)",glBars:"Kẻ giữa hàng (Bar Rows)",glCols:"Kẻ dọc cột (Tier Column)",glToday:"Vạch hôm nay (Current Date)",bsxShape:"Dáng thanh",glNone:"(Không kẻ)",
  bdTitle:"⊞ Đường viền ô",bdNoB:"Không viền (No Border)",bdAllB:"Tất cả viền (All Borders)",bdOutB:"Viền ngoài (Outside)",bdThickB:"Viền ngoài đậm (Thick Outside)",bdMore:"Viền khác (More Borders)…",
  bdNone:"☐ None",bdOutline:"▣ Outline",bdInside:"⊞ Inside",bdInnerL:"Kẻ cả đường bên trong vùng chọn (Inside)",
  pickCellFirst:"Chọn ô trước",

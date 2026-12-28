@@ -56,11 +56,11 @@ exports.run = function (t) {
     $("#bsxCancel").click();
     t.eq(APP.state.barStyle.shape, "thick", "Hủy thì không đổi");
 
-    t.case("dáng thanh: chỉnh riêng một công việc thì ẩn, OK không đụng dáng chung");
+    t.case("dáng thanh: chỉnh riêng một công việc thì ghi vào công việc đó, không đụng dáng chung");
     APP.__dom.window.openBarStyleTask(0);
-    t.eq($("#bsxShapeRow").style.display, "none");
     $("#bsxShape").value = "slim";
     $("#bsxOk").click();
+    t.eq(APP.state.tasks[0].bar.shape, "slim");
     t.eq(APP.state.barStyle.shape, "thick");
 
     t.case("màu chữ nhãn: ô màu trên ribbon Text Bar");

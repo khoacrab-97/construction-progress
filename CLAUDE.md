@@ -1,6 +1,6 @@
 # Construction Progress — Tài liệu bàn giao dự án
 
-> \*\*Phiên bản tài liệu:\*\* ứng với `Tiến độ thi công Ver 26.08.002`
+> \*\*Phiên bản tài liệu:\*\* ứng với `Tiến độ thi công Ver 26.12.004`
 > \*\*Đọc file này trước khi sửa bất cứ thứ gì.\*\* Mục 13 là ràng buộc bắt buộc.
 
 \---
@@ -64,7 +64,7 @@ remote thì dữ liệu sẽ lẫn lộn. Mỗi người phải có tài khoản
 * Thanh công việc, dòng tổng (summary), mốc tiến độ (milestone)
 * Đường quan hệ phụ thuộc có mũi tên, chỉnh được kiểu nét và màu
 * Nhãn chữ 5 vị trí quanh thanh: trái, phải, trên, dưới, trong
-* **Bar Styles** dạng bảng như MS Project (xem mục 3.4)
+* **Bar Styles** dạng bảng như MS Project (xem mục 6.2)
 * Kẻ lưới (Gridlines) tùy chỉnh
 * Tô ngày nghỉ (Non-working time)
 * Vạch "hôm nay"
@@ -183,7 +183,7 @@ trái **Home · New · Open**, bên phải **Dự án trống**, **Gần đây**
 
 Cột **Dự án của tôi** hiện MỌI mục trừ mục đang mở ở cửa sổ khác — kể cả mục
 còn sót từ bản cũ, để không ai mất dự án chỉ vì app đổi cách hiểu chỗ này.
-Mục có cờ `unsaved` mang dấu 🛟, mục cũ mang dấu 📁.
+Mọi mục dùng chung một biểu tượng file — dấu 🛟 / 📁 đã gỡ cùng cờ `unsaved` (26.08.008).
 
 ---
 
@@ -548,7 +548,7 @@ song ngữ, biểu đồ nhân lực.
 
 **Lưu** — nhắc lưu kiểu MS Project khi đóng cửa sổ, cho cả dự án chưa có file.
 
-**Kiểm thử** — **25 bộ test, 945 assertion**, chạy trên jsdom, nằm trong `tests/`.
+**Kiểm thử** — **27 bộ test, 1000 assertion**, chạy trên jsdom, nằm trong `tests/`.
 Chạy bằng `npm test`. Xem `tests/README.md` để biết cách viết thêm và quy trình
 chụp ảnh SVG.
 
