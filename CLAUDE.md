@@ -548,7 +548,7 @@ song ngữ, biểu đồ nhân lực.
 
 **Lưu** — nhắc lưu kiểu MS Project khi đóng cửa sổ, cho cả dự án chưa có file.
 
-**Kiểm thử** — **24 bộ test, 924 assertion**, chạy trên jsdom, nằm trong `tests/`.
+**Kiểm thử** — **25 bộ test, 945 assertion**, chạy trên jsdom, nằm trong `tests/`.
 Chạy bằng `npm test`. Xem `tests/README.md` để biết cách viết thêm và quy trình
 chụp ảnh SVG.
 

@@ -734,6 +734,7 @@ table.pgrid td.n{text-align:center;font-variant-numeric:tabular-nums}
           <label style="width:auto"><input type="checkbox" id="qTb"> <b>B</b></label>
           <label style="width:auto"><input type="checkbox" id="qTi"> <i>I</i></label>
           <label style="width:auto"><input type="checkbox" id="qTu"> <u>U</u></label>
+          <input type="color" id="qTc" value="#1d2733" style="width:38px;height:24px;padding:1px" title="Màu chữ nhãn — đồng bộ mọi vị trí (top/bottom/left/right/inside)">
         </div>
         <div class="gcap" data-i18n="gTextBar">Text Bar</div>
       </div>
@@ -1174,7 +1175,14 @@ table.pgrid td.n{text-align:center;font-variant-numeric:tabular-nums}
         <div class="row"><label style="width:48px">Color</label>
           <input type="color" id="glColor" value="#edf1f4" style="width:46px;height:26px;padding:1px"></div>
       </div>
-      <label style="width:auto;display:flex;align-items:center;gap:5px;border-top:1px solid var(--line);padding-top:10px"><input type="checkbox" id="glToday"> <span data-i18n="glToday">Current Date</span></label>
+      <div class="row" style="border-top:1px solid var(--line);padding-top:10px"><label style="width:auto" data-i18n="bLink">Đường phụ thuộc</label>
+        <select id="glLkT" style="width:110px">
+          <option value="solid">───────</option>
+          <option value="dash">╌ ╌ ╌ ╌</option>
+          <option value="dot">┈┈┈┈┈┈</option>
+        </select>
+        <input type="color" id="glLkC" value="#7c8b98" style="width:46px;height:26px;padding:1px"></div>
+      <label style="width:auto;display:flex;align-items:center;gap:5px"><input type="checkbox" id="glToday"> <span data-i18n="glToday">Current Date</span></label>
     </div>
     <div class="foot">
       <button id="glCancel" data-i18n="cancel">Cancel</button>
@@ -1511,80 +1519,17 @@ table.pgrid td.n{text-align:center;font-variant-numeric:tabular-nums}
           <span>Inside</span><select id="bsxTxI"></select>
         </div>
       </div>
-    </div>
-    <div class="foot">
-      <button id="bsxCancel" data-i18n="cancel">Cancel</button>
-      <button class="primary" id="bsxOk">OK</button>
-    </div>
-  </div>
-</div>
-
-<div id="barOverlay" style="position:fixed;inset:0;background:rgba(20,30,40,.45);display:none;align-items:center;justify-content:center;z-index:60">
-  <div class="modal" style="width:520px">
-    <h3>Bar Style — Kiểu thanh Gantt</h3>
-    <div class="body">
-      <div class="row"><label>Áp dụng cho</label>
-        <select id="bScope" style="flex:1">
-          <option value="all">Mặc định — toàn bộ biểu đồ</option>
-          <option value="task">Task đang chọn</option>
-          <option value="group">Nhóm đang chọn (cả cấp con)</option>
-        </select>
-        <button id="bClear" title="Xóa style riêng trong phạm vi đã chọn">Xóa style riêng</button>
-      </div>
-      <div class="row"><label>Kiểu dáng thanh</label>
-        <select id="bShape">
+      <div class="row" id="bsxShapeRow" style="border-top:1px solid var(--line);padding-top:8px;margin-top:6px"><label style="width:auto" data-i18n="bsxShape">Dáng thanh (mọi thanh)</label>
+        <select id="bsxShape">
           <option value="rounded">Bo góc (mặc định)</option>
           <option value="square">Vuông</option>
           <option value="slim">Thanh mảnh</option>
           <option value="thick">Thanh dày</option>
-        </select>
-      </div>
-      <div class="row"><label>Màu sắc</label>
-        <span style="font-size:11px;color:var(--ink-soft)">Công việc</span> <input type="color" id="bLeaf" value="#1f6fb2">
-        <span style="font-size:11px;color:var(--ink-soft)">Tổng (summary)</span> <input type="color" id="bSum" value="#22313f">
-        <span style="font-size:11px;color:var(--ink-soft)">Mốc ◆</span> <input type="color" id="bMs" value="#b3541e">
-      </div>
-      <div class="row"><label>Đường mốc</label>
-        <label style="width:auto"><input type="checkbox" id="bToday" checked> Hiển thị đường ngày hiện tại (hôm nay)</label>
-      </div>
-      <div class="row"><label>Chữ trên Bar</label>
-        <select id="bTf" style="max-width:150px">
-          <option value="">— Theo font chung —</option>
-          <option value='"Times New Roman","Nimbus Roman",Georgia,serif'>Times New Roman</option>
-          <option value='Arial,"Liberation Sans",Helvetica,sans-serif'>Arial</option>
-          <option value='"Segoe UI",Roboto,Arial,sans-serif'>Segoe UI</option>
-        </select>
-        <input type="number" id="bTs" min="8" max="20" placeholder="auto" style="width:58px" title="Cỡ chữ nhãn (để trống = tự động)">
-        <label style="width:auto"><input type="checkbox" id="bTb"> <b>B</b></label>
-        <label style="width:auto"><input type="checkbox" id="bTi"> <i>I</i></label>
-        <label style="width:auto"><input type="checkbox" id="bTu"> <u>U</u></label>
-        <label style="width:auto">Màu</label>
-        <input type="color" id="bTc" value="#1d2733" style="width:38px;height:24px;padding:1px" title="Màu chữ nhãn — đồng bộ mọi vị trí (top/bottom/left/right/inside)">
-      </div>
-      <div class="row"><label data-i18n="bLink">Đường phụ thuộc</label>
-        <select id="bLkT" style="width:110px">
-          <option value="solid">───────</option>
-          <option value="dash">╌ ╌ ╌ ╌</option>
-          <option value="dot">┈┈┈┈┈┈</option>
-        </select>
-        <input type="color" id="bLkC" value="#7c8b98" style="width:38px;height:24px;padding:1px">
-      </div>
-      <div class="row" style="align-items:flex-start"><label>Nhãn dữ liệu<br><span style="font-size:10px">trên thanh Bar</span></label>
-        <div style="flex:1;display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center" id="bLabels">
-          <span style="font-size:11.5px">Left (trái)</span><select data-p="left"></select>
-          <span style="font-size:11.5px">Right (phải)</span><select data-p="right"></select>
-          <span style="font-size:11.5px">Top (trên)</span><select data-p="top"></select>
-          <span style="font-size:11.5px">Bottom (dưới)</span><select data-p="bottom"></select>
-          <span style="font-size:11.5px">Inside (trong thanh)</span><select data-p="inside"></select>
-        </div>
-      </div>
-      <div class="hint">Nhãn áp dụng cho thanh công việc và mốc ◆. Nhãn Left/Right chọn <b>Ngày bắt đầu/kết thúc</b> sẽ hiển thị rút gọn <b>dd/mm</b>, in đậm, lệch lên trên. Nhãn Inside chỉ hiện khi thanh đủ rộng.<br>
-      <b>Phạm vi "Task/Nhóm":</b> chọn dòng trong bảng (bấm số ID) trước khi mở — kiểu dáng + màu "Công việc" sẽ áp riêng cho task/nhóm đó (ghi đè mặc định, giống Format Bar của MS Project). Nhãn dữ liệu luôn dùng chung toàn biểu đồ.</div>
+        </select></div>
     </div>
     <div class="foot">
-      <button id="bReset">Mặc định</button>
-      <button id="bCancel" data-i18n="cancel">Cancel</button>
-      <button class="primary" id="bOK" data-i18n="apply">Apply</button>
+      <button id="bsxCancel" data-i18n="cancel">Cancel</button>
+      <button class="primary" id="bsxOk">OK</button>
     </div>
   </div>
 </div>
@@ -1695,7 +1640,7 @@ table.pgrid td.n{text-align:center;font-variant-numeric:tabular-nums}
 /* ============================================================
    TIẾN ĐỘ THI CÔNG — single-file Gantt scheduler
    ============================================================ */
-let APPVER = "Tiến độ thi công Ver 26.12.002"; // Nhãn dự phòng cho bản mở bằng trình duyệt.
+let APPVER = "Tiến độ thi công Ver 26.12.003"; // Nhãn dự phòng cho bản mở bằng trình duyệt.
 const DAY = 86400000;
 const $ = s => document.querySelector(s);
 const IS_DESKTOP = !!(window.desktop && window.desktop.isElectron);
@@ -4668,15 +4613,6 @@ function sectText(v, pageNo, total){
     .replace(/\{TRANG\}/g, pageNo||1)
     .replace(/\{SOTRANG\}/g, total||1);
 }
-function legendSyms(){
-  const B=state.barStyle||{};
-  return '<span style="white-space:nowrap">'
-    +'<svg width="26" height="9" style="vertical-align:-1px"><rect x="0" y="2" width="26" height="5" fill="#3f4e5d"/></svg> Nhóm/Group&nbsp;&nbsp;&nbsp;'
-    +'<svg width="26" height="9" style="vertical-align:-1px"><rect x="0" y="1" width="26" height="7" rx="2" fill="'+(B.leaf||"#2f80c3")+'"/></svg> Công việc/Task&nbsp;&nbsp;&nbsp;'
-    +'<svg width="10" height="10" style="vertical-align:-1px"><path d="M5 0 L10 5 L5 10 L0 5 Z" fill="'+(B.ms||"#1d2a36")+'"/></svg> Mốc/Milestone&nbsp;&nbsp;&nbsp;'
-    +'<svg width="3" height="10" style="vertical-align:-1px"><line x1="1.5" y1="0" x2="1.5" y2="10" stroke="'+(B.today||"#e05252")+'" stroke-width="2" stroke-dasharray="3 2"/></svg> Hôm nay/Today'
-    +'</span>';
-}
 function buildPrintSection(title, contentEl, contentW, contentH, forcedZ, pageNo, totalPages, cut){
   const p=state.print, pr=printableSizePx();
   pageNo=pageNo||1; totalPages=totalPages||1;
@@ -5280,6 +5216,8 @@ function bindUI(){
     _glK="rows";
     glLoadRow();
     $("#glToday").checked = state.barStyle.today!==0;  // vạch "hôm nay" (Current Date như MS Project)
+    const lk=state.barStyle.link||{};
+    $("#glLkT").value=lk.t||"solid"; $("#glLkC").value=lk.c||"#7c8b98";
     $("#glOverlay").style.display="flex";
   }
   document.querySelectorAll("#glList .gli").forEach(d=>{
@@ -5291,6 +5229,7 @@ function bindUI(){
   $("#glOk").onclick=()=>{
     state.grid=_glDraft;
     state.barStyle.today=$("#glToday").checked?1:0;
+    state.barStyle.link={ t:$("#glLkT").value, c:$("#glLkC").value };
     $("#glOverlay").style.display="none";
     onEdit(true);
   };
@@ -6163,6 +6102,7 @@ function bindUI(){
     // chế độ 1 công việc: ẩn bảng danh sách + các nút thao tác dòng
     $("#bsxTableWrap").style.display="none";
     $("#bsxRowBtns").style.display="none";
+    $("#bsxShapeRow").style.display="none";   // dáng thanh là thiết lập chung, không chỉnh riêng ở đây
     $("#bsxOverlay").querySelector("h3").textContent="Bar Style — "+(tk.name||"công việc này");
     $("#bsxOverlay").style.display="flex";
   }
@@ -6171,6 +6111,8 @@ function bindUI(){
     _bsxOne=-1;
     $("#bsxTableWrap").style.display="";
     $("#bsxRowBtns").style.display="";
+    $("#bsxShapeRow").style.display="";
+    $("#bsxShape").value=state.barStyle.shape||"rounded";
     $("#bsxOverlay").querySelector("h3").textContent="Bar Styles";
     _bsx=JSON.parse(JSON.stringify(state.barStyles||defaultBarStyles(state.barStyle)));
     _bsxAt=0;
@@ -6222,6 +6164,7 @@ function bindUI(){
       _bsxOne=-1;
     } else {
       state.barStyles=_bsx;
+      state.barStyle.shape=$("#bsxShape").value;
     }
     $("#bsxOverlay").style.display="none";
     onEdit(true);
@@ -6450,6 +6393,7 @@ function bindUI(){
     $("#qTf").value=BT.ff||"";
     $("#qTs").value=BT.fs||"";
     $("#qTb").checked=!!BT.b; $("#qTi").checked=!!BT.i; $("#qTu").checked=!!BT.u;
+    $("#qTc").value=BT.c||"#1d2733";
   }
   window._syncTextBar=syncTextBar;
   function setBarText(mut){
@@ -6462,6 +6406,8 @@ function bindUI(){
   $("#qTb").onchange=e=>setBarText(t=>t.b=e.target.checked?1:0);
   $("#qTi").onchange=e=>setBarText(t=>t.i=e.target.checked?1:0);
   $("#qTu").onchange=e=>setBarText(t=>t.u=e.target.checked?1:0);
+  // màu chỉ áp khi chọn khác mặc định — tránh đè nhãn inside (chữ trắng trên bar)
+  $("#qTc").onchange=e=>setBarText(t=>t.c= e.target.value!=="#1d2733"? e.target.value : "");
 
   // ===== Mini format tiêu đề cột / timeline (chuột phải) =====
   let _mfMode="hdr";
@@ -6589,23 +6535,6 @@ function bindUI(){
   };
 
   // Bar Style
-  const B=$("#barOverlay");
-  const LABEL_OPTS=[["","— Không —"],["name","Tên công việc"],["start","Ngày bắt đầu"],["finish","Ngày kết thúc"],["dur","Số ngày"],["res","Nhân lực (Resource)"]];
-  document.querySelectorAll("#bLabels select").forEach(sel=>{
-    LABEL_OPTS.forEach(([v,t])=>{ const o=document.createElement("option"); o.value=v; o.textContent=t; sel.appendChild(o); });
-  });
-  function openBarStyle(scope){
-    const sc=$("#bScope");
-    const hasSel = selRow>=0 && selRow<state.tasks.length;
-    sc.querySelector('option[value="task"]').disabled=!hasSel;
-    sc.querySelector('option[value="group"]').disabled=!hasSel;
-    sc.querySelector('option[value="task"]').textContent = hasSel? ("Task đang chọn — dòng "+(selRow+1)) : "Task đang chọn (chưa chọn dòng)";
-    sc.querySelector('option[value="group"]').textContent = hasSel? ("Nhóm đang chọn — dòng "+(selRow+1)+"–"+(blockEnd(selRow)+1)) : "Nhóm đang chọn (chưa chọn dòng)";
-    sc.value = (scope!=="all" && hasSel)? scope : "all";
-    loadBarForm(sc.value);
-    B.style.display="flex";
-  }
-  window.openBarStyle=openBarStyle;
   $("#btnBar").onclick=()=>openBarStyles();
   /* Xác định dòng + có trúng THANH của dòng đó không, từ toạ độ chuột */
   function ganttHit(e){
@@ -6689,68 +6618,6 @@ function bindUI(){
     items.push(["▤", t("btnGl").replace("▤ ",""), "", ()=>openGridlines()]);
     showMenu(e.clientX, e.clientY, items);
   });
-  function loadBarForm(scope){
-    const bs=state.barStyle;
-    if(scope!=="all" && selRow>=0){
-      const ov=state.tasks[selRow].bar||{};
-      $("#bShape").value=ov.shape||bs.shape;
-      $("#bLeaf").value=ov.color||bs.leaf;
-    } else {
-      $("#bShape").value=bs.shape; $("#bLeaf").value=bs.leaf;
-    }
-    $("#bSum").value=bs.sum; $("#bMs").value=bs.ms;
-    $("#bToday").checked = bs.today!==0;
-    const BT=bs.text||{};
-    $("#bTf").value=BT.ff||"";
-    $("#bTs").value=BT.fs||"";
-    $("#bTb").checked=!!BT.b; $("#bTi").checked=!!BT.i; $("#bTu").checked=!!BT.u;
-    $("#bTc").value=BT.c||"#1d2733";
-    const lk=bs.link||{t:"solid",c:"#7c8b98"};
-    $("#bLkT").value=lk.t||"solid"; $("#bLkC").value=lk.c||"#7c8b98";
-    document.querySelectorAll("#bLabels select").forEach(sel=>{ sel.value=bs.labels[sel.dataset.p]||""; });
-  }
-  $("#bScope").onchange=e=>loadBarForm(e.target.value);
-  $("#bCancel").onclick=()=>B.style.display="none";
-  $("#bReset").onclick=()=>{
-    state.barStyle=defaultBarStyle();
-    B.style.display="none"; onEdit(true); // dựng lại bảng để dòng tự dãn theo nhãn Top/Bottom
-  };
-  $("#bClear").onclick=()=>{
-    const scope=$("#bScope").value;
-    if(scope==="all"){
-      state.tasks.forEach(tk=>{ delete tk.bar; });
-      toast("Đã xóa toàn bộ style riêng");
-    } else if(selRow>=0){
-      const end = scope==="group"? blockEnd(selRow) : selRow;
-      for(let j=selRow;j<=end;j++) delete state.tasks[j].bar;
-      toast("Đã xóa style riêng của "+(scope==="group"?"nhóm":"task"));
-    }
-    renderGantt(); save();
-  };
-  $("#bOK").onclick=()=>{
-    const bs=state.barStyle;
-    const scope=$("#bScope").value;
-    // nhãn dữ liệu + định dạng chữ luôn dùng chung toàn biểu đồ
-    bs.today=$("#bToday").checked?1:0;
-    document.querySelectorAll("#bLabels select").forEach(sel=>{ bs.labels[sel.dataset.p]=sel.value; });
-    bs.text={
-      ff:$("#bTf").value,
-      fs:Math.min(20,Math.max(0,+$("#bTs").value||0)),
-      b:$("#bTb").checked?1:0, i:$("#bTi").checked?1:0, u:$("#bTu").checked?1:0,
-      // màu chỉ áp khi user chọn khác mặc định — tránh đè nhãn inside (chữ trắng trên bar)
-      c: $("#bTc").value!=="#1d2733"? $("#bTc").value : ""
-    };
-    bs.link={ t:$("#bLkT").value, c:$("#bLkC").value };
-    if(scope==="all" || selRow<0){
-      bs.shape=$("#bShape").value; bs.leaf=$("#bLeaf").value; bs.sum=$("#bSum").value; bs.ms=$("#bMs").value;
-    } else {
-      const ov={ shape:$("#bShape").value, color:$("#bLeaf").value };
-      const end = scope==="group"? blockEnd(selRow) : selRow;
-      for(let j=selRow;j<=end;j++) state.tasks[j].bar=Object.assign({}, ov);
-      toast("Đã áp style riêng cho "+(scope==="group"?("nhóm dòng "+(selRow+1)+"–"+(end+1)):("task dòng "+(selRow+1))));
-    }
-    B.style.display="none"; onEdit(true); // dựng lại bảng để dòng tự dãn theo nhãn Top/Bottom
-  };
 
   $("#btnTimescale").onclick=()=>openTimescale("mid");
   $("#tsZoom").oninput=e=>{
@@ -8042,7 +7909,7 @@ en:{tabFile:"File",tabTask:"Task",tabProject:"Project",tabView:"View",tabFormat:
  updErr:"Could not download the update",updGo:"Update",updLater:"Later",updRestart:"Please close the application and restart to continue.",svMsg:'Want to save your changes to "{f}"?',svYes:"Yes",svNo:"No",svCancel:"Cancel",svThis:"current project",fsMenu:"⚙ Field Settings…",fsTitle:"⚙ Field Settings",fsField:"Field name",fsTitleL:"Title",fsAlT:"Align title",fsAlD:"Align data",fsW:"Width",fsCat:"Category",fsDec:"Decimal places",fsSepL:"Use 1000 separator (1.000)",fsSym:"Symbol",fsAfter:"After (1.000 ₫)",fsBefore:"Before ($ 1.000)",fsDateF:"Date format",alLeft:"Left",alCenter:"Center",alRight:"Right",tipsT:"💡 Data entry & Printing tips",close:"Close",bLink:"Dependency link",pfRtHint:"Select text in the box then Ctrl+B / Ctrl+I / Ctrl+U — formats just that part (like Header).",
  gNwt:"Non-working time",nwDrawL:"Draw:",nwBehind:"Behind task bars",nwFront:"In front of task bars",nwNone:"Do not draw",nwSolid:"Solid",nwHatch:"Hatch ▨",
  btnGl:"▤ Gridlines…",gGl:"Gridlines",glTitle:"▤ Gridlines",glLine:"Line to change:",
- glRows:"Gantt Rows",glBars:"Bar Rows",glCols:"Tier Column",glToday:"Current Date",glNone:"(None)",
+ glRows:"Gantt Rows",glBars:"Bar Rows",glCols:"Tier Column",glToday:"Current Date",bsxShape:"Bar shape (all bars)",glNone:"(None)",
  bdTitle:"⊞ Cell borders",bdNoB:"No Border",bdAllB:"All Borders",bdOutB:"Outside Borders",bdThickB:"Thick Outside Borders",bdMore:"More Borders…",
  bdNone:"☐ None",bdOutline:"▣ Outline",bdInside:"⊞ Inside",bdInnerL:"Also draw inner lines of the selection (Inside)",
  pickCellFirst:"Select cell(s) first",
@@ -8081,7 +7948,6 @@ en:{tabFile:"File",tabTask:"Task",tabProject:"Project",tabView:"View",tabFormat:
  pfHint:"Footer = free <b>text boxes</b> (notes, dates, signature blocks…). Drag boxes in the frame to arrange.",
  pPageNum:"Page number",pPgHint:"— bottom of EVERY page",pLeft:"Left",pCenter:"Center",pRight:"Right",
  pmHint:"Margins apply to the printed page (@page). Preview: dashed frame = content area; strips = Header / Footer / Legend.",
- plHint:"Legend prints with bar symbols: Group bar, Task bar, Milestone ◆, Today line.",
  pHint1:"To <b>save as PDF</b>: in the browser print dialog choose <b>Destination → Save as PDF</b> (same paper/orientation). The timescale prints as currently displayed — reduce Zoom or switch to Week/Month first for a tighter chart.",
  mInfoT:"ℹ Project Information",lName:"Project name",lCongTrinh:"Facility",lHangMuc:"Work item",lGoiThau:"Package",lDiaDiem:"Location",lStart:"Project start date",
  mWtT:"🗓 Change Working Time",wtWeekT:"Default work week",wtHolT:"Holidays — click a day on the calendar",
@@ -8129,7 +7995,7 @@ vi:{tabFile:"Tệp",tabTask:"Công việc",tabProject:"Dự án",tabView:"Hiển
  updErr:"Không tải được bản cập nhật",updGo:"Cập nhật",updLater:"Để sau",updRestart:"Vui lòng đóng ứng dụng và khởi động lại để tiếp tục sử dụng.",svMsg:'Bạn có muốn lưu thay đổi vào "{f}" không?',svYes:"Có",svNo:"Không",svCancel:"Hủy",svThis:"dự án hiện tại",fsMenu:"⚙ Field Settings…",fsTitle:"⚙ Field Settings — Cài đặt cột",fsField:"Tên trường gốc",fsTitleL:"Tiêu đề hiển thị",fsAlT:"Căn tiêu đề",fsAlD:"Căn dữ liệu",fsW:"Độ rộng",fsCat:"Category",fsDec:"Số thập phân",fsSepL:"Dấu phân cách nghìn (1.000)",fsSym:"Ký hiệu",fsAfter:"Sau số (1.000 ₫)",fsBefore:"Trước số ($ 1.000)",fsDateF:"Định dạng ngày",alLeft:"Trái",alCenter:"Giữa",alRight:"Phải",tipsT:"💡 Mẹo nhập liệu & In ấn",close:"Đóng",bLink:"Đường phụ thuộc",pfRtHint:"Bôi đen chữ trong ô rồi nhấn Ctrl+B / Ctrl+I / Ctrl+U — định dạng áp riêng đoạn đó (như Header).",
  gNwt:"Ngày nghỉ (Non-working)",nwDrawL:"Vẽ:",nwBehind:"Sau thanh công việc",nwFront:"Trước thanh công việc",nwNone:"Không vẽ",nwSolid:"Đặc",nwHatch:"Sọc chéo ▨",
  btnGl:"▤ Kẻ lưới (Gridlines)…",gGl:"Kẻ lưới",glTitle:"▤ Kẻ lưới vùng Gantt",glLine:"Đường cần chỉnh:",
- glRows:"Kẻ ngang hàng (Gantt Rows)",glBars:"Kẻ giữa hàng (Bar Rows)",glCols:"Kẻ dọc cột (Tier Column)",glToday:"Vạch hôm nay (Current Date)",glNone:"(Không kẻ)",
+ glRows:"Kẻ ngang hàng (Gantt Rows)",glBars:"Kẻ giữa hàng (Bar Rows)",glCols:"Kẻ dọc cột (Tier Column)",glToday:"Vạch hôm nay (Current Date)",bsxShape:"Dáng thanh (mọi thanh)",glNone:"(Không kẻ)",
  bdTitle:"⊞ Đường viền ô",bdNoB:"Không viền (No Border)",bdAllB:"Tất cả viền (All Borders)",bdOutB:"Viền ngoài (Outside)",bdThickB:"Viền ngoài đậm (Thick Outside)",bdMore:"Viền khác (More Borders)…",
  bdNone:"☐ None",bdOutline:"▣ Outline",bdInside:"⊞ Inside",bdInnerL:"Kẻ cả đường bên trong vùng chọn (Inside)",
  pickCellFirst:"Chọn ô trước",
@@ -8168,7 +8034,6 @@ vi:{tabFile:"Tệp",tabTask:"Công việc",tabProject:"Dự án",tabView:"Hiển
  pfHint:"Footer = các <b>text box tự do</b> (ghi chú, ngày tháng, chỗ ký tên…). Kéo box trong khung để xếp vị trí.",
  pPageNum:"Số trang",pPgHint:"— dưới cùng MỌI trang",pLeft:"Trái",pCenter:"Giữa",pRight:"Phải",
  pmHint:"Lề áp vào trang in (@page). Preview: khung đứt = vùng nội dung; dải màu = Header / Footer / Legend.",
- plHint:"Legend in kèm chú giải ký hiệu: thanh Nhóm, thanh Công việc, Mốc ◆, đường Hôm nay.",
  pHint1:"Để <b>lưu PDF</b>: trong hộp thoại in của trình duyệt chọn <b>Destination → Save as PDF</b> (cùng khổ giấy/hướng). Trục thời gian in theo chế độ đang hiển thị — muốn gọn hơn hãy giảm Zoom hoặc đổi đơn vị Tuần/Tháng trước khi in.",
  mInfoT:"ℹ Thông tin dự án",lName:"Tên dự án",lCongTrinh:"Công trình",lHangMuc:"Hạng mục",lGoiThau:"Gói thầu",lDiaDiem:"Địa điểm",lStart:"Ngày bắt đầu dự án",
  mWtT:"🗓 Lịch làm việc & Nghỉ lễ",wtWeekT:"Tuần làm việc mặc định",wtHolT:"Ngày nghỉ lễ — click vào ngày trên lịch",
