@@ -615,7 +615,11 @@ hoạch và thực hiện. Phụ thuộc việc 1.
 **nguồn duy nhất** — CI ghi `version` vào `package.json`, app đọc lại bằng
 `app.getVersion()` rồi `fmtVer()` dựng nhãn hiển thị.
 4. `APPVER` trong `src/index.html` chỉ là **nhãn dự phòng cho bản mở bằng trình
-duyệt** (không có `app.getVersion()`). Cập nhật khi phát hành bản trình duyệt.
+duyệt** (không có `app.getVersion()`). **Mỗi lần phát hành đều phải nâng nhãn
+này** cho khớp tag (vd tag `v26.12.3` → `"Tiến độ thi công Ver 26.12.003"`),
+ngay trong commit sẽ gắn tag — không đợi ai nhắc. Không giao việc này cho CI:
+CI chỉ sửa được bản build, còn `src/index.html` trong repo (chính là bản trình
+duyệt) vẫn giữ nhãn cũ.
 
 ### 13.2b Quy ước đánh số phiên bản
 
